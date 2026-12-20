@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Namespan Atlas is an offline ENS expiry timeline and renewal planner for comparing ENSv1 and ENSv2 grace periods and exporting calendar deadlines.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Namespan Atlas · ENS Renewal Planner</title>
+<style>/* CSS */</style>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to planner</a>
+<header class="brand">
+  <div class="brand-lockup"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3.5 21.5 15.8 4.8l4.9 6.6-9.1 12.2H5Z" fill="currentColor"/><path d="m12 27 10.5-14.2 6 8v6.2H12Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>NAMESPAN</b><span class="brand-thin">ATLAS</span></div>
+  <span class="offline"><i></i> NO WALLET <span>·</span> OFFLINE</span>
+</header>
+<main id="workspace" tabindex="-1">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy"><p class="kicker"><b>01</b> NAME SYSTEMS / FIELD TOOLS</p><h1 id="title">Expiry isn't<br>the <em>last day.</em></h1>
+      <p>Put both ENS deadlines on one timeline. Turn saved .eth expiry dates into a renewal queue and calendar file, without connecting a wallet.</p>
+      <nav class="mobile-jumps" aria-label="Planner shortcuts"><a href="#intake">Edit data</a><a href="#runway">See timeline</a></nav>
+    </div>
+    <aside class="grace-card" aria-label="Grace comparison">
+      <p class="kicker">THE GRACE WINDOW <span>× 24 HOURS</span></p>
+      <div class="grace-line"><span>ENS<span>v1</span></span><i class="tickline long"></i><strong>90<small>d</small></strong></div>
+      <div class="grace-line"><span>ENS<span>v2</span></span><i class="tickline short"></i><strong>28<small>d</small></strong></div>
+      <p class="fine">Compare confirmed versions. Never infer a grace end from a wrapped name's expiry.</p>
+    </aside>
+  </section>
+  <section class="workspace-grid" aria-label="Renewal workspace">
+    <aside class="editor panel" id="intake" tabindex="-1">
+      <div class="section-line"><p class="kicker">01 / INTAKE</p><span class="pill muted" id="snapshot-tag">DEMO</span></div>
+      <h2>Load a snapshot</h2>
+      <p class="panel-copy">Paste a CSV or open a file. Confirm the current expiry and registrar version in ENS first.</p>
+      <label for="records" class="label">CSV <span>name, expiry, version</span></label>
+      <textarea id="records" rows="7" spellcheck="false" autocapitalize="off" wrap="off" aria-describedby="record-help" placeholder="name,expiry,version&#10;example.eth,2027-01-23T16:00:00Z,v2"></textarea>
+      <p class="fine quiet" id="record-help">Exact UTC, offset or Unix seconds. Use v1, v2, or unknown. Only basic ASCII .eth names.</p>
+      <div class="import-actions"><button type="button" class="button primary" id="build">Build timeline</button><button type="button" class="button subtle" id="choose">Open CSV</button></div>
+      <input type="file" hidden id="file" accept=".csv,text/csv,text/plain">
+      <div class="section-line"><p class="intake-status" role="status" id="intake-status"></p><a class="mobile-results" href="#runway">See timeline</a></div>
+      <details id="issues" hidden><summary id="issues-head"></summary><ul id="issue-list"></ul></details>
+      <div class="rule"></div>
+      <div class="section-line"><label class="label" for="asof">Planning time · UTC</label><button class="text-button" id="now" type="button">Use now</button></div>
+      <input type="text" id="asof" spellcheck="false" autocapitalize="off" aria-describedby="clock-status" autocomplete="off">
+      <p role="status" class="fine quiet" id="clock-status">Exact time; date-only entries are not used.</p>
+      <div class="two">
+        <label class="label" for="horizon">Up next <select id="horizon"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
+        <label class="label" for="remind">Calendar alert <select id="remind"><option value="0">None</option><option value="1">1 day before</option><option value="7" selected>7 days before</option><option value="14">14 days before</option><option value="30">30 days before</option></select></label>
+      </div>
+      <button type="button" class="text-button demo-link" id="demo">Reset synthetic demo <span aria-hidden="true">↺</span></button>
+    </aside>
+    <div class="output">
+      <section class="panel overview" id="runway" tabindex="-1" aria-labelledby="chart-title">
+        <div class="section-line"><p class="kicker">02 / DEADLINE ATLAS</p><span class="pill snapshot" id="clock-tag"></span></div>
+        <div class="output-title"><h2 id="chart-title">Renewal runway</h2><span class="mono fine" id="record-count"></span></div>
+        <div class="stats" id="stats" role="group" aria-label="Filter the selected view"></div>
+        <div class="chart-meta"><div class="legend"><span><i class="diamond"></i> Expiry</span><span><i class="ring"></i> Grace ends</span><span><i class="dash"></i> Planning time</span></div><button id="all" class="text-button" type="button">Show all</button></div>
+        <div id="chart" class="chart" aria-hidden="true"></div>
+        <p class="fine quiet chart-note" id="chart-note"></p>
+      </section>
+      <section class="panel detail" aria-labelledby="queue-title">
+        <div class="section-line"><p class="kicker">03 / ACTION QUEUE</p><span class="pill muted">SNAPSHOT ONLY</span></div>
+        <div class="detail-top"><div><h2 id="queue-title">What needs attention</h2><p class="panel-copy" id="scope-note"></p></div>
+        <div class="export-buttons"><button type="button" id="download-calendar" class="button primary">Calendar .ics</button><button type="button" id="download-csv" class="button subtle">Triage .csv</button></div></div>
+        <p class="fine quiet" id="export-status" role="status"></p>
+        <ul id="queue" aria-label="Current view: exact UTC deadlines"></ul>
+      </section>
+    </div>
+  </section>
+  <footer>
+    <div><p class="kicker">VERIFY BEFORE RENEWING</p><p>Dates reflect the supplied snapshot. Update both version and expiry after a migration or renewal. No live ownership, resolution, availability, pricing or transaction checks.</p></div>
+    <div class="foot-links"><a href="https://support.ens.domains/en/articles/15180020-expiry-grace-period" target="_blank" rel="noopener noreferrer">ENS expiry guide</a><a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">Official ENS App</a></div>
+  </footer>
+</main>
+<script>/* JS */</script>
+</body>
+</html>
