@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Namespan Atlas is an offline ENS expiry timeline and renewal planner for comparing ENSv1 and ENSv2 grace periods and exporting calendar deadlines.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Namespan Atlas · ENS Renewal Planner</title>
+<style>:root{--bg:#101019;--panel:#191925;--panel2:#212132;--line:#35354a;--ink:#f9f7ff;--dim:#c2bfd3;--quiet:#aaa6be;--pink:#ddbeff;--violet:#9372ea;--amber:#f7d083;--mint:#a3e5d4;--danger:#ffb1ad;--mono:ui-monospace,'Cascadia Code',Consolas,monospace;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:radial-gradient(70rem 29rem at 78% -7rem,#30255378,transparent 75%);min-height:100vh}
+p,h1,h2{margin:0}button,input,select,textarea{font:inherit}[hidden]{display:none!important}
+a{color:var(--pink);text-underline-offset:.22em}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid #f5d8ff;outline-offset:3px}
+.skip{position:absolute;z-index:8;left:1rem;top:-10rem;background:var(--panel);padding:.7rem}.skip:focus{top:.75rem}
+.brand{max-width:1510px;padding:1.45rem clamp(1rem,4vw,4.75rem);margin:auto;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #353545}
+.brand-lockup{display:flex;align-items:center;gap:.52rem;font-size:.79rem;letter-spacing:.19em}.logo{width:26px;color:var(--pink);display:block;margin-right:.35rem;height:26px}.logo svg{width:100%;height:100%}.brand-thin{color:var(--quiet)}
+.offline,.kicker,.mono,.pill{font-family:var(--mono)}.offline{font-size:.63rem;letter-spacing:.11em;color:var(--dim);white-space:nowrap}.offline i{width:.42rem;height:.42rem;background:var(--mint);border-radius:50%;display:inline-block;margin-right:.32rem}
+main{max-width:1510px;padding:0 clamp(1rem,4vw,4.75rem);margin:auto}.hero{display:grid;grid-template-columns:1fr minmax(250px,348px);align-items:end;gap:2rem;margin:0 0 1.7rem;padding:clamp(1.9rem,4.2vw,3.6rem) 0 0}
+.kicker{letter-spacing:.14em;font-size:.64rem;color:var(--pink);font-weight:700}.kicker b{background:#382954;color:var(--pink);display:inline-block;border-radius:3px;padding:.25rem .38rem;margin-right:.4rem}
+h1{font-size:clamp(3rem,6vw,5.8rem);font-weight:750;letter-spacing:-.078em;line-height:.88;margin:.7rem 0 1rem}h1 em{color:var(--pink);font-weight:750;font-style:normal}h2{letter-spacing:-.035em;font-weight:675;line-height:1.12;font-size:clamp(1.26rem,2vw,1.72rem)}
+.hero-copy>p:last-child{max-width:39rem;font-size:clamp(.86rem,1.25vw,1rem);line-height:1.54;color:var(--dim)}
+.grace-card{border:1px solid var(--line);background:linear-gradient(137deg,#282036,#191925 80%);border-radius:11px;padding:1.15rem 1.24rem}.grace-card .kicker{display:flex;justify-content:space-between;gap:.5rem}.grace-card .kicker span{color:var(--quiet);font-weight:450}
+.grace-line{display:grid;grid-template-columns:3.8rem 1fr 3.35rem;align-items:center;gap:.65rem;min-height:45px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.76rem}.grace-line>span>span{color:var(--quiet)}.grace-line strong{text-align:right;font-size:1.53rem;color:var(--pink)}.grace-line strong small{font-size:.72rem;margin-left:.14rem}.tickline{display:block;height:12px;background:repeating-linear-gradient(90deg,var(--violet) 0 3px,transparent 3px 7px);border-left:2px solid var(--pink)}.tickline.short{width:31.111%;background:repeating-linear-gradient(90deg,var(--mint) 0 3px,transparent 3px 7px);border-color:var(--mint)}
+.grace-card>.fine{margin-top:.7rem}.fine{font-size:.71rem;line-height:1.48;color:var(--dim)}.quiet{color:var(--quiet)}
+.workspace-grid{display:grid;grid-template-columns:minmax(233px,300px) minmax(0,1fr);gap:.9rem;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:1.07rem;min-width:0}.output{min-width:0;display:grid;gap:.9rem}
+.section-line{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:1.05rem}.section-line+h2,.output-title,.detail-top{margin-top:.45rem}.panel-copy{color:var(--dim);font-size:.78rem;line-height:1.52;margin-top:.43rem}
+.pill{display:inline-block;max-width:100%;width:max-content;font-size:.61rem;letter-spacing:.07em;padding:.24rem .46rem;line-height:1.25;border:1px solid #644d82;border-radius:4px;color:var(--pink);white-space:nowrap}.muted{border-color:var(--line);color:var(--quiet)}.snapshot{margin-left:auto}
+.label{display:block;font-size:.75rem;color:var(--ink);font-weight:620}.label span{font-family:var(--mono);font-size:.61rem;font-weight:400;color:var(--quiet);float:right}
+label[for=records]{margin:.9rem 0 .35rem}textarea,input[type=text],select{color:var(--ink);background:#11111c;border:1px solid #55516b;border-radius:5px;width:100%;padding:.55rem}
+textarea{resize:vertical;min-height:5rem;font-family:var(--mono);font-size:.71rem;line-height:1.45}textarea::placeholder{color:var(--quiet)}.editor>.fine{margin:.24rem 0}
+input[type=text],select{min-height:2.43rem;font-family:var(--mono);font-size:.68rem;margin-top:.28rem}
+.import-actions,.export-buttons{display:flex;flex-wrap:wrap;align-items:center;gap:.42rem;margin-top:.65rem}.button{border:1px solid transparent;border-radius:5px;min-height:2.33rem;padding:.44rem .64rem;font-size:.73rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.button span{margin-left:.24rem}.primary{color:#1f1430;background:var(--pink)}.primary:not(:disabled):hover{background:#f4e2ff}.subtle{background:#262537;color:var(--ink);border-color:#4b4763}.subtle:not(:disabled):hover{background:#35304a}.button:disabled{opacity:.53;cursor:not-allowed}
+.text-button{color:var(--pink);background:transparent;border:0;padding:.27rem 0;font-size:.73rem;font-weight:650;cursor:pointer;text-underline-offset:.18em}.text-button:hover{text-decoration:underline}
+.intake-status{font-size:.69rem;color:var(--mint);margin-top:.51rem;min-height:1em}.negative,.intake-status.negative{color:var(--danger)}.rule{border-top:1px solid var(--line);margin:.78rem 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:.42rem;margin-top:.65rem}.demo-link{margin-top:.65rem}
+details{margin-top:.45rem;color:var(--danger);font-size:.71rem}details summary{cursor:pointer}details ul{margin:.4rem 0;padding-left:1rem;max-height:8rem;overflow:auto}details li{margin-top:.25rem}
+.output-title{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.38rem;margin:.82rem 0}.stat{display:block;min-width:0;min-height:58px;position:relative;border-radius:6px;text-align:left;border:1px solid var(--line);background:#212132;padding:.5rem .6rem;color:var(--ink);cursor:pointer}.stat:hover,.stat[aria-pressed=true]{background:#2c263f;border-color:var(--pink)}.stat[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--pink)}.stat b{display:block;font:700 1.1rem/1.1 var(--mono);color:var(--tone)}.stat span{display:block;font-size:.63rem;color:var(--dim);margin-top:.19rem;line-height:1.16}
+.stat-grace{--tone:var(--amber)}.stat-soon{--tone:var(--pink)}.stat-review{--tone:var(--danger)}.stat-active{--tone:var(--mint)}.stat-past{--tone:var(--quiet)}
+.chart-meta,.legend,.legend span{display:flex;align-items:center;gap:.38rem}.chart-meta{justify-content:space-between;gap:.3rem;margin-bottom:.24rem}.legend{gap:.7rem;flex-wrap:wrap;color:var(--dim);font-size:.64rem;line-height:1.16}
+.diamond,.ring,.dash{width:8px;height:8px;display:inline-block;flex:0 0 auto}.diamond{background:var(--pink);transform:rotate(45deg);border-radius:1px}.ring{border:2px solid var(--amber);border-radius:100%}.dash{width:10px;height:0;border-top:1px dashed var(--mint)}
+.chart{background:#141420;border:1px solid var(--line);border-radius:6px;padding:.43rem .64rem}
+.chart-row,.chart-axis{display:grid;grid-template-columns:minmax(100px,24%) minmax(0,1fr);gap:.7rem;align-items:center;min-height:1.62rem}
+.chart-row+.chart-row{border-top:1px solid #35354770}.chart-row strong,.chart-axis>span{font-size:.66rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chart-row strong{font-family:var(--mono);font-weight:600;color:var(--dim)}.chart-axis>span{letter-spacing:.06em;color:var(--quiet);font-family:var(--mono);font-size:.58rem;text-transform:uppercase}
+.chart-plot{position:relative;height:1.6rem;background:linear-gradient(90deg,#29273c22,#1b1b2d50)}.chart-axis .chart-plot{background:transparent;height:1.5rem}.gridline{position:absolute;top:0;bottom:0;left:var(--point);border-left:1px solid #8986a13d}.nowline{position:absolute;left:var(--point);top:0;bottom:0;border-left:1px dashed var(--mint);z-index:2}.axis-tick{position:absolute;left:var(--point);font:.54rem var(--mono);white-space:nowrap;color:var(--quiet);top:.35rem;transform:translateX(-50%)}.axis-tick.first{transform:none}.axis-tick.last{transform:translateX(-100%)}
+.band,.mark{position:absolute;left:var(--point);top:50%}.band{height:5px;width:var(--width);transform:translateY(-50%);border-radius:5px;background:var(--violet);opacity:.73}.chart-row.stat-grace .band{background:var(--amber)}.chart-row.stat-past .band{background:#77728a}.mark{z-index:3}.mark.diamond{transform:translate(-50%,-50%) rotate(45deg)}.mark.ring{transform:translate(-50%,-50%);background:#141420}.outside{position:absolute;right:0;top:50%;transform:translateY(-53%);color:var(--quiet);font-size:.64rem}.outside.left{right:auto;left:0}
+.mobile-jumps,.mobile-results{display:none}.mobile-jumps{gap:.8rem;margin-top:.5rem;font-size:.72rem}.mobile-results{white-space:nowrap;font-size:.68rem;margin-top:.4rem}.chart-note{margin-top:.38rem}.empty{font-size:.76rem;color:var(--quiet);padding:.55rem 0}.detail-top{display:flex;justify-content:space-between;gap:.65rem;align-items:center}.export-buttons{margin-top:0;justify-content:flex-end}
+#export-status{margin:.45rem 0;min-height:1em}#queue{margin:.52rem 0 0;padding:0;list-style:none}#queue li{display:grid;grid-template-columns:minmax(134px,1.13fr) minmax(110px,1fr) minmax(110px,1fr);gap:.52rem;align-items:start;padding:.48rem 0;border-top:1px solid var(--line)}.queue-name{font-size:.77rem;overflow-wrap:anywhere;line-height:1.3}.row-meta{display:block;font-size:.63rem;color:var(--tone);margin-top:.2rem}.queue-time{font:400 .64rem/1.35 var(--mono);color:var(--dim)}.queue-time span{color:var(--quiet);display:block;font-family:system-ui;font-size:.64rem;margin-bottom:.13rem}.queue-time time{display:block}.queue-time small{font-size:.6rem}
+footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;display:flex;justify-content:space-between;align-items:start;gap:1rem;margin-top:1rem}footer p+p{margin-top:.32rem;font-size:.7rem;color:var(--quiet);line-height:1.5;max-width:43rem}.foot-links{display:grid;gap:.26rem;white-space:nowrap;font-size:.69rem}
+@media(max-width:860px){.workspace-grid{grid-template-columns:minmax(0,1fr)}.overview,.detail{padding:1rem}.mobile-jumps{display:flex!important}.mobile-results{display:inline!important}.editor textarea{min-height:8rem}}
+@media(max-width:620px){.hero{grid-template-columns:1fr;gap:1rem;margin-bottom:1rem}.hero h1{font-size:clamp(2.7rem,10.6vw,4rem)}.grace-card{padding:.72rem .85rem}.grace-line{min-height:35px}.grace-card>.fine{margin-top:.36rem}.brand{padding-top:.85rem;padding-bottom:.85rem}.brand-lockup{font-size:.68rem;gap:.3rem}.brand .logo{width:21px;height:21px;margin-right:.12rem}.offline{font-size:.53rem}.chart-row,.chart-axis{grid-template-columns:minmax(65px,27%) minmax(0,1fr);gap:.35rem}.chart-row strong{font-size:.55rem}.chart-axis>span{font-size:.51rem}.axis-tick.secondary{display:none}.trace-note{font-size:.64rem}.stats{gap:.21rem}.stat{padding:.37rem .34rem;min-height:51px}.stat span{font-size:.55rem}.stat b{font-size:.91rem}.detail-top{display:block}.export-buttons{justify-content:flex-start;margin-top:.5rem}#queue li{grid-template-columns:1fr 1fr}#queue li .queue-name{grid-column:1/-1}.legend{gap:.4rem;font-size:.56rem}footer{display:block}.foot-links{margin-top:.5rem}}
+@media(max-width:350px){.brand-lockup{letter-spacing:.1em}.offline{letter-spacing:.045em}.pill{font-size:.54rem}.panel{padding:.72rem}.legend{gap:.28rem}}
+@media print{body{background:white;color:black}.brand,.hero,.editor,.overview,.section-line,.export-buttons,footer,.skip{display:none!important}.workspace-grid{display:block}.detail{background:white;border:0;color:black}.detail *{color:black!important}}
+</style>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to planner</a>
+<header class="brand">
+  <div class="brand-lockup"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3.5 21.5 15.8 4.8l4.9 6.6-9.1 12.2H5Z" fill="currentColor"/><path d="m12 27 10.5-14.2 6 8v6.2H12Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>NAMESPAN</b><span class="brand-thin">ATLAS</span></div>
+  <span class="offline"><i></i> NO WALLET <span>·</span> OFFLINE</span>
+</header>
+<main id="workspace" tabindex="-1">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy"><p class="kicker"><b>01</b> NAME SYSTEMS / FIELD TOOLS</p><h1 id="title">Expiry isn't<br>the <em>last day.</em></h1>
+      <p>Put both ENS deadlines on one timeline. Turn saved .eth expiry dates into a renewal queue and calendar file, without connecting a wallet.</p>
+      <nav class="mobile-jumps" aria-label="Planner shortcuts"><a href="#intake">Edit data</a><a href="#runway">See timeline</a></nav>
+    </div>
+    <aside class="grace-card" aria-label="Grace comparison">
+      <p class="kicker">THE GRACE WINDOW <span>× 24 HOURS</span></p>
+      <div class="grace-line"><span>ENS<span>v1</span></span><i class="tickline long"></i><strong>90<small>d</small></strong></div>
+      <div class="grace-line"><span>ENS<span>v2</span></span><i class="tickline short"></i><strong>28<small>d</small></strong></div>
+      <p class="fine">Compare confirmed versions. Never infer a grace end from a wrapped name's expiry.</p>
+    </aside>
+  </section>
+  <section class="workspace-grid" aria-label="Renewal workspace">
+    <aside class="editor panel" id="intake" tabindex="-1">
+      <div class="section-line"><p class="kicker">01 / INTAKE</p><span class="pill muted" id="snapshot-tag">DEMO</span></div>
+      <h2>Load a snapshot</h2>
+      <p class="panel-copy">Paste a CSV or open a file. Confirm the current expiry and registrar version in ENS first.</p>
+      <label for="records" class="label">CSV <span>name, expiry, version</span></label>
+      <textarea id="records" rows="7" spellcheck="false" autocapitalize="off" wrap="off" aria-describedby="record-help" placeholder="name,expiry,version&#10;example.eth,2027-01-23T16:00:00Z,v2"></textarea>
+      <p class="fine quiet" id="record-help">Exact UTC, offset or Unix seconds. Use v1, v2, or unknown. Only basic ASCII .eth names.</p>
+      <div class="import-actions"><button type="button" class="button primary" id="build">Build timeline</button><button type="button" class="button subtle" id="choose">Open CSV</button></div>
+      <input type="file" hidden id="file" accept=".csv,text/csv,text/plain">
+      <div class="section-line"><p class="intake-status" role="status" id="intake-status"></p><a class="mobile-results" href="#runway">See timeline</a></div>
+      <details id="issues" hidden><summary id="issues-head"></summary><ul id="issue-list"></ul></details>
+      <div class="rule"></div>
+      <div class="section-line"><label class="label" for="asof">Planning time · UTC</label><button class="text-button" id="now" type="button">Use now</button></div>
+      <input type="text" id="asof" spellcheck="false" autocapitalize="off" aria-describedby="clock-status" autocomplete="off">
+      <p role="status" class="fine quiet" id="clock-status">Exact time; date-only entries are not used.</p>
+      <div class="two">
+        <label class="label" for="horizon">Up next <select id="horizon"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></label>
+        <label class="label" for="remind">Calendar alert <select id="remind"><option value="0">None</option><option value="1">1 day before</option><option value="7" selected>7 days before</option><option value="14">14 days before</option><option value="30">30 days before</option></select></label>
+      </div>
+      <button type="button" class="text-button demo-link" id="demo">Reset synthetic demo <span aria-hidden="true">↺</span></button>
+    </aside>
+    <div class="output">
+      <section class="panel overview" id="runway" tabindex="-1" aria-labelledby="chart-title">
+        <div class="section-line"><p class="kicker">02 / DEADLINE ATLAS</p><span class="pill snapshot" id="clock-tag"></span></div>
+        <div class="output-title"><h2 id="chart-title">Renewal runway</h2><span class="mono fine" id="record-count"></span></div>
+        <div class="stats" id="stats" role="group" aria-label="Filter the selected view"></div>
+        <div class="chart-meta"><div class="legend"><span><i class="diamond"></i> Expiry</span><span><i class="ring"></i> Grace ends</span><span><i class="dash"></i> Planning time</span></div><button id="all" class="text-button" type="button">Show all</button></div>
+        <div id="chart" class="chart" aria-hidden="true"></div>
+        <p class="fine quiet chart-note" id="chart-note"></p>
+      </section>
+      <section class="panel detail" aria-labelledby="queue-title">
+        <div class="section-line"><p class="kicker">03 / ACTION QUEUE</p><span class="pill muted">SNAPSHOT ONLY</span></div>
+        <div class="detail-top"><div><h2 id="queue-title">What needs attention</h2><p class="panel-copy" id="scope-note"></p></div>
+        <div class="export-buttons"><button type="button" id="download-calendar" class="button primary">Calendar .ics</button><button type="button" id="download-csv" class="button subtle">Triage .csv</button></div></div>
+        <p class="fine quiet" id="export-status" role="status"></p>
+        <ul id="queue" aria-label="Current view: exact UTC deadlines"></ul>
+      </section>
+    </div>
+  </section>
+  <footer>
+    <div><p class="kicker">VERIFY BEFORE RENEWING</p><p>Dates reflect the supplied snapshot. Update both version and expiry after a migration or renewal. No live ownership, resolution, availability, pricing or transaction checks.</p></div>
+    <div class="foot-links"><a href="https://support.ens.domains/en/articles/15180020-expiry-grace-period" target="_blank" rel="noopener noreferrer">ENS expiry guide</a><a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">Official ENS App</a></div>
+  </footer>
+</main>
+<script>/* Pure, deterministic snapshot planning. Time arithmetic is integer UTC milliseconds. */
+const DAY = 86_400_000;
+const MIN = Date.UTC(1970, 0, 1);
+const MAX = Date.UTC(9999, 11, 31, 23, 59, 59);
+const GRACE = {v1: 90, v2: 28};
+const LABELS = {
+  grace: 'In grace', soon: 'Expires soon', active: 'Active',
+  review: 'Check version', past: 'Deadline passed',
+};
+const PRIORITY = {grace: 0, review: 1, soon: 2, active: 3, past: 4};
+
+function validClock(t, margin = 0) {
+  return Number.isSafeInteger(t) && t >= MIN && t <= MAX - margin;
+}
+
+function instant(raw) {
+  const s = String(raw ?? '').trim();
+  if (/^\d{1,12}$/.test(s)) {
+    const ms = Number(s) * 1000;
+    if (validClock(ms)) return ms;
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})$/i.exec(s);
+  if (!match) return null;
+  const [, year, month, day, hour, minute, second = '0', tz] = match;
+  const parts = [year, month, day, hour, minute, second].map(Number);
+  const [y, m, d, hh, mm, ss] = parts;
+  const local = Date.UTC(y, m - 1, d, hh, mm, ss);
+  const date = new Date(local);
+  if ([date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(),
+    date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()].some((n, i) => n !== parts[i])) return null;
+  let offset = 0;
+  if (tz.toUpperCase() !== 'Z') {
+    const h = Number(tz.slice(1, 3)), m = Number(tz.slice(4));
+    if (h > 23 || m > 59 || tz === '-00:00') return null;
+    offset = (h * 60 + m) * (tz[0] === '+' ? 1 : -1);
+  }
+  const ms = local - offset * 60_000;
+  return validClock(ms) ? ms : null;
+}
+
+function splitCSV(raw) {
+  const text = raw.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const rows = [];
+  let row = [], value = '', quote = false, closed = false, line = 1, start = 1;
+  const col = () => { row.push(value.trim()); value = ''; closed = false; };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === '"' && text[i + 1] === '"') { value += '"'; i++; }
+      else if (c === '"') { quote = false; closed = true; }
+      else { value += c; if (c === '\n') line++; }
+    } else if (c === ',' || c === '\n') {
+      col();
+      if (c === '\n') {
+        if (row.some(Boolean)) rows.push({line: start, cells: row});
+        row = []; start = ++line;
+      }
+    } else if (closed) {
+      if (c !== ' ' && c !== '\t') return {error: `Unexpected character after a quote on line ${line}.`};
+    } else if (c === '"') {
+      if (value.trim()) return {error: `Unexpected quote on line ${line}.`};
+      quote = true; value = '';
+    } else value += c;
+  }
+  if (quote) return {error: `Unclosed quoted field starting on line ${start}.`};
+  col();
+  if (row.some(Boolean)) rows.push({line: start, cells: row});
+  return {rows};
+}
+
+function parse(raw) {
+  if (typeof raw !== 'string' || raw.length > 250_000) return {error: 'Use a CSV under 250,000 characters.'};
+  const {rows, error} = splitCSV(raw);
+  if (error) return {error};
+  if (!rows.length) return {error: 'Add a CSV header and at least one name.'};
+  const header = rows[0].cells.map(c => c.toLowerCase());
+  if (header.length !== 3 || !['name', 'expiry', 'version'].every(h => header.includes(h))) {
+    return {error: 'Use the three CSV columns name, expiry, version.'};
+  }
+  if (rows.length < 2 || rows.length > 501) return {error: 'Include between 1 and 500 names.'};
+  const pick = (cells, key) => cells[header.indexOf(key)] ?? '';
+  const good = new Map(), seen = new Map(), duplicates = new Set(), errors = [];
+  for (const {cells, line} of rows.slice(1)) {
+    if (cells.length !== 3) { errors.push(`Line ${line}: expected three columns.`); continue; }
+    const name = pick(cells, 'name').toLowerCase();
+    const expiry = instant(pick(cells, 'expiry'));
+    const v = pick(cells, 'version').toLowerCase();
+    const version = v === 'ensv1' ? 'v1' : v === 'ensv2' ? 'v2' : v || 'unknown';
+    if (!/^[a-z0-9](?:[a-z0-9-]{1,61})[a-z0-9]\.eth$/.test(name) || name.startsWith('xn--')) {
+      errors.push(`Line ${line}: enter a supported ASCII second-level .eth name.`); continue;
+    }
+    if (duplicates.has(name)) { errors.push(`Line ${line}: duplicate ${name} remains excluded.`); continue; }
+    if (seen.has(name)) {
+      errors.push(`Lines ${seen.get(name)} and ${line}: duplicate ${name}; all copies excluded.`);
+      good.delete(name); duplicates.add(name); continue;
+    }
+    seen.set(name,line);
+    if (expiry === null || !validClock(expiry, 90 * DAY)) {
+      errors.push(`Line ${line}: enter an exact expiry with Z, an offset, or Unix seconds.`); continue;
+    }
+    if (!['v1', 'v2', 'unknown'].includes(version)) {
+      errors.push(`Line ${line}: version must be v1, v2, or unknown.`); continue;
+    }
+    good.set(name, {name, expiry, version, line});
+  }
+  return {records: [...good.values()], errors};
+}
+
+function plan(records, asOf, lead = 30) {
+  if (!validClock(asOf) || ![7, 14, 30, 60, 90].includes(lead)) throw new RangeError('Invalid planning time or horizon.');
+  return records.map(r => {
+    const grace = GRACE[r.version] ?? null;
+    const deadline = grace === null ? null : r.expiry + grace * DAY;
+    let phase;
+    if (r.version === 'unknown') phase = 'review';
+    else if (asOf >= deadline) phase = 'past';
+    else if (asOf >= r.expiry) phase = 'grace';
+    else if (r.expiry <= asOf + lead * DAY) phase = 'soon';
+    else phase = 'active';
+    const actionAt = phase === 'grace' ? deadline : phase === 'past' ? null : r.expiry;
+    return {...r, grace, deadline, phase, status: LABELS[phase], actionAt};
+  }).sort((a, b) => PRIORITY[a.phase] - PRIORITY[b.phase] ||
+    (a.actionAt ?? a.expiry) - (b.actionAt ?? b.expiry) || a.name.localeCompare(b.name));
+}
+
+const csvCell = s => '"' + String(s ?? '').replaceAll('"', '""') + '"';
+const iso = ms => ms === null ? '' : new Date(ms).toISOString().replace('.000Z', 'Z');
+
+function triage(rows, asOf) {
+  return ['name,expiry,version,grace_end_utc,status,as_of_utc', ...rows.map(r =>
+    [r.name, iso(r.expiry), r.version, iso(r.deadline), r.status, iso(asOf)].map(csvCell).join(',')
+  )].join('\r\n') + '\r\n';
+}
+
+const icsDate = ms => iso(ms).replace(/[-:]/g, '');
+const icsText = s => s.replaceAll('\\', '\\\\').replaceAll(';', '\\;').replaceAll(',', '\\,').replaceAll('\n', '\\n');
+
+function fold(line) {
+  // All dynamic fields are restricted ASCII. Do not split a content line past 75 octets.
+  const parts = [line.slice(0, 75)];
+  for (let i = 75; i < line.length; i += 74) parts.push(' ' + line.slice(i, i + 74));
+  return parts.join('\r\n');
+}
+
+function calendar(rows, asOf, reminderDays = 7, clock = Date.now()) {
+  if (![0, 1, 7, 14, 30].includes(reminderDays)) throw new RangeError('Invalid reminder lead.');
+  let count = 0;
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Namespan Atlas//ENS Renewal Planner 1.0//EN', 'CALSCALE:GREGORIAN'];
+  const stamp = icsDate(Math.floor(clock / 1000) * 1000);
+  for (const r of rows) {
+    if (r.version === 'unknown') continue;
+    for (const [at, kind, label] of [
+      [r.expiry, 'expiry', 'ENS expiry'], [r.deadline, 'grace', 'ENS grace ends'],
+    ]) {
+      if (at === null || at <= asOf) continue;
+      count++;
+      lines.push('BEGIN:VEVENT', `UID:${r.name}-${kind}-${at / 1000}@namespan-atlas.invalid`,
+        `DTSTAMP:${stamp}`, `DTSTART:${icsDate(at)}`, 'DURATION:PT15M',
+        `SUMMARY:${icsText(label + ': ' + r.name)}`,
+        'DESCRIPTION:' + icsText(`Planning snapshot only (ENS${r.version}). Verify the current name in the official ENS App. Re-import updated timestamps after a renewal or migration. Do not wait until the deadline.`),
+        'TRANSP:TRANSPARENT');
+      if (reminderDays && at - reminderDays * DAY > asOf) {
+        lines.push('BEGIN:VALARM', `TRIGGER:-P${reminderDays}D`, 'ACTION:DISPLAY',
+          `DESCRIPTION:${icsText(label + ': ' + r.name)}`, 'END:VALARM');
+      }
+      lines.push('END:VEVENT');
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return {count, data: lines.map(fold).join('\r\n') + '\r\n'};
+}
+
+const demo = {
+  asOf: '2027-01-20T12:00:00Z',
+  csv: `name,expiry,version
+ember-museum.eth,2026-12-24T12:00:00Z,v2
+brass-arcade.eth,2026-11-03T12:00:00Z,v1
+paper-jetty.eth,2027-01-23T16:00:00Z,v2
+dune-press.eth,2027-02-02T14:00:00Z,v1
+moss-lantern.eth,2027-02-14T18:00:00Z,v2
+folded-tide.eth,2027-03-18T12:00:00Z,v2
+tamarind-studio.eth,2027-04-02T12:00:00Z,v1
+quartz-stair.eth,2027-01-25T12:00:00Z,unknown
+linen-wharf.eth,2026-11-12T12:00:00Z,v2`,
+};
+
+/* Interaction, presentation and local downloads only. No persistence or HTTP. */
+
+const $$ = id => document.getElementById(id);
+const node = (tag, text, cls) => {
+  const elt = document.createElement(tag);
+  if (text != null) elt.textContent = text;
+  if (cls) elt.className = cls;
+  return elt;
+};
+const DAY_MS = 86_400_000;
+const PHASES = [['grace','In grace'],['soon','Expires soon'],['active','Active'],['review','Check version'],['past','Past deadline']];
+const shortDate = new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',month:'short',day:'numeric'});
+const ymd = t => new Date(t).toISOString().slice(0,10);
+const utc = t => new Date(t).toISOString().replace('.000Z','Z');
+const clockText = () => utc(Math.floor(Date.now() / 1000) * 1000);
+const clip = n => Math.max(0, Math.min(100,n));
+let data = [], asOf = instant(demo.asOf), scope = 'all', source = 'DEMO';
+let dirty = false, clockIsValid = true, current = [], reminders, lastExportMessage = '';
+let uploadToken = 0;
+
+function stateMessage(text, negative = false) {
+  $$('intake-status').textContent = text;
+  $$('intake-status').classList.toggle('negative',negative);
+}
+
+function build(next = 'LOCAL CSV') {
+  const result = parse($$('records').value);
+  const rows = result.errors ?? [];
+  $$('issues').hidden = rows.length === 0;
+  $$('issues-head').textContent = `${rows.length} CSV ${rows.length === 1 ? 'line warning' : 'line warnings'}`;
+  $$('issue-list').replaceChildren(...rows.map(s => node('li',s)));
+  if (result.error || !result.records.length) {
+    dirty = true;
+    stateMessage((result.error ?? 'No usable names. Correct the line warnings.') + (data.length ? ' Previous chart retained; exports paused.' : ''), true);
+    render();
+    return false;
+  }
+  data = result.records;
+  scope = 'all';
+  source = next;
+  dirty = false;
+  stateMessage(`${data.length} ${data.length === 1 ? 'name' : 'names'} loaded${rows.length ? ' with exclusions' : ''}.`, Boolean(rows.length));
+  render();
+  return true;
+}
+
+function resetDemo() {
+  uploadToken++;
+  $$('records').value = demo.csv;
+  $$('asof').value = demo.asOf;
+  $$('horizon').value = '30';
+  $$('remind').value = '7';
+  asOf = instant(demo.asOf);
+  clockIsValid = true;
+  stateClock('Exact time; date-only entries are not used.');
+  $$('issues').open = false;
+  build('DEMO');
+}
+
+function stateClock(message, negative = false) {
+  $$('clock-status').textContent = message;
+  $$('clock-status').classList.toggle('negative',negative);
+  $$('asof').setAttribute('aria-invalid',String(negative));
+}
+
+function updateClock() {
+  const t = instant($$('asof').value);
+  clockIsValid = t !== null;
+  if (clockIsValid) {
+    asOf = t;
+    stateClock(`Using ${utc(t).replace('T',' ').replace('Z',' UTC')}.`);
+  } else stateClock('Enter an exact timestamp with Z, an offset, or Unix seconds. Exports paused.',true);
+  render();
+}
+
+function button(key,label,n) {
+  const b = node('button',null,'stat stat-'+key);
+  b.type = 'button';
+  b.setAttribute('aria-pressed',String(scope === key));
+  b.dataset.phase = key;
+  b.append(node('b',String(n)),node('span',label));
+  b.addEventListener('click', () => {
+    scope = scope === key ? 'all' : key;
+    render();
+    $$('stats').querySelector(`[data-phase="${key}"]`).focus();
+  });
+  return b;
+}
+
+function point(el,p) {el.style.setProperty('--point',clip(p) + '%');return el;}
+function chart(rows) {
+  const el = $$('chart');
+  el.replaceChildren();
+  if (!rows.length) {el.append(node('p','No names in this view.','empty'));return;}
+  const lo = Math.floor(asOf / DAY_MS) * DAY_MS - 28 * DAY_MS;
+  const hi = lo + 119 * DAY_MS;
+  const ratio = t => (t-lo)*100/(hi-lo);
+  const tickDays = [0, 28, 56, 84, 119];
+  const setPlot = isAxis => {
+    const plot = node('div',null,'chart-plot');
+    if (isAxis) {
+      for (const [i, d] of tickDays.entries()) plot.append(point(node('span',shortDate.format(lo + d*DAY_MS),'axis-tick ' + (i === 0 ? 'first' : i === 4 ? 'last' : i % 2 ? 'secondary' : '')),ratio(lo+d*DAY_MS)));
+    } else {
+      for (const d of tickDays) plot.append(point(node('i',null,'gridline'),ratio(lo+d*DAY_MS)));
+      plot.append(point(node('i',null,'nowline'),ratio(asOf)));
+    }
+    return plot;
+  };
+  const axis = node('div',null,'chart-axis');
+  axis.append(node('span','Name / UTC'),setPlot(true)); el.append(axis);
+  for (const r of rows.slice(0, 12)) {
+    const row = node('div',null,'chart-row stat-'+r.phase), plot = setPlot(false);
+    const a = ratio(r.expiry), b = r.deadline === null ? null : ratio(r.deadline);
+    if (b !== null && b >= 0 && a <= 100) {
+      const band = point(node('span',null,'band'),a);
+      band.style.setProperty('--width',(clip(b)-clip(a))+'%'); plot.append(band);
+    }
+    if (a >= 0 && a <= 100) plot.append(point(node('span',null,'mark diamond'),a));
+    if (b !== null && b >= 0 && b <= 100) plot.append(point(node('span',null,'mark ring'),b));
+    if (a < 0 || (b !== null && b < 0)) plot.append(node('span','‹', 'outside left'));
+    if (a > 100 || (b !== null && b > 100)) plot.append(node('span','›','outside'));
+    row.append(node('strong',r.name),plot); el.append(row);
+  }
+}
+
+function queueTime(label,value,fallback,extra) {
+  const el = node('div',null,'queue-time');
+  el.append(node('span',label));
+  if (value === null) el.append(node('small',fallback));
+  else {
+    const t = node('time',ymd(value)+' '+utc(value).slice(11,19)+'Z');
+    t.dateTime = utc(value);
+    el.append(t);
+    if (extra) el.append(node('small',extra));
+  }
+  return el;
+}
+
+function queue(rows) {
+  const el = $$('queue');
+  if (rows.length === 0) {el.replaceChildren(node('li','Nothing matches this view.','empty'));return;}
+  el.replaceChildren(...rows.map(r => {
+    const item = node('li',null,'stat-'+r.phase), name = node('div',r.name,'queue-name');
+    name.append(node('span',r.status+' · '+(r.version==='unknown'?'Version unknown':'ENS'+r.version),'row-meta'));
+    item.append(name,queueTime('Registration expiry',r.expiry,'Unavailable'),
+      queueTime('Grace end',r.deadline,'Verify registrar version',r.grace === null ? null : `${r.grace} days after expiry`));
+    return item;
+  }));
+}
+
+function render() {
+  const rows = plan(data,asOf,Number($$('horizon').value));
+  current = scope === 'all' ? rows : rows.filter(r => r.phase === scope);
+  $$('snapshot-tag').textContent = dirty ? 'UNAPPLIED' : source;
+  $$('clock-tag').textContent = 'AS OF '+ymd(asOf)+' UTC';
+  $$('record-count').textContent = `${current.length} / ${rows.length} NAMES`;
+  const counts = Object.fromEntries(PHASES.map(([k]) => [k,0]));
+  for (const r of rows) counts[r.phase]++;
+  $$('stats').replaceChildren(...PHASES.map(([k,l]) => button(k,l,counts[k])));
+  $$('all').setAttribute('aria-disabled',String(scope === 'all'));
+  $$('chart-note').textContent = current.length > 12
+    ? 'First 12 rows charted; all matching rows are in the action queue.'
+    : 'Bars span grace. Arrows mark dates outside the plot; exact UTC deadlines are below.';
+  chart(current);
+  queue(current);
+  reminders = calendar(current,asOf,Number($$('remind').value));
+  $$('scope-note').textContent = scope === 'all'
+    ? 'All names · exact UTC deadlines'
+    : `${PHASES.find(([k])=>k===scope)[1]} only · exact UTC deadlines`;
+  $$('download-calendar').disabled = dirty || !clockIsValid || reminders.count === 0;
+  $$('download-csv').disabled = dirty || !clockIsValid || current.length === 0;
+  lastExportMessage = dirty || !clockIsValid
+    ? 'Apply valid CSV and planning time to enable downloads.'
+    : `${reminders.count} future calendar ${reminders.count===1?'event':'events'} in this view. Unknown versions excluded from calendar.`;
+  $$('export-status').textContent = lastExportMessage;
+}
+
+function save(data,name,mime) {
+  const u = URL.createObjectURL(new Blob([data],{type:mime}));
+  const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u),1000);
+}
+
+$$('build').addEventListener('click',() => {uploadToken++; build();});
+$$('choose').addEventListener('click',() => $$('file').click());
+$$('file').addEventListener('change',async () => {
+  const file = $$('file').files[0], token = ++uploadToken;
+  $$('file').value='';
+  if (!file) return;
+  if (file.size > 250_000) {
+    stateMessage('File is over 250 KB. Split the CSV and try again.',true);
+    return;
+  }
+  try {
+    const contents = await file.text();
+    if (token !== uploadToken) return;
+    $$('records').value = contents;
+    build();
+  } catch { if (token === uploadToken) stateMessage('Could not read this file. Paste the CSV instead.',true); }
+});
+$$('records').addEventListener('input',() => {
+  uploadToken++;
+  dirty = true;
+  stateMessage('CSV changed. Build the timeline to apply it.');
+  render();
+});
+$$('demo').addEventListener('click',resetDemo);
+$$('now').addEventListener('click',() => {$$('asof').value=clockText();updateClock();});
+$$('asof').addEventListener('input',updateClock);
+for (const id of ['horizon','remind']) $$(id).addEventListener('change',render);
+$$('all').addEventListener('click',() => {if(scope !== 'all'){scope='all';render();}});
+$$('download-calendar').addEventListener('click',() => {
+  if (dirty || !clockIsValid || !reminders.count) return;
+  save(reminders.data,'Namespan-Atlas.ics','text/calendar;charset=utf-8');
+  $$('export-status').textContent = `Downloaded ${reminders.count} events. ${lastExportMessage}`;
+});
+$$('download-csv').addEventListener('click',() => {
+  if (dirty || !clockIsValid || !current.length) return;
+  save(triage(current,asOf),'Namespan-Atlas-Triage.csv','text/csv;charset=utf-8');
+  $$('export-status').textContent = `Downloaded ${current.length} triage rows. ${lastExportMessage}`;
+});
+
+resetDemo();
+</script>
+</body>
+</html>
